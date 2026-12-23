@@ -3,8 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="AIが作った絵描き歌に合わせて描こう。最後にお題のお手本と答え合わせ。">
-    <title>うたっておえかき — AI 絵描き歌</title>
+    <meta name="description" content="みんなで同じ絵描き歌に挑戦しよう。歌詞に合わせて描いて、作品を見せ合おう。">
+    <title>うたっておえかき — みんなで絵描き歌</title>
     <link rel="stylesheet" href="drawsong.css">
     <script src="drawsong.js" defer></script>
 </head>
@@ -12,68 +12,73 @@
     <div class="app-shell">
         <header class="topbar">
             <div class="brand"><span class="brand-icon" aria-hidden="true">♪</span><span>うたっておえかき</span></div>
-            <span class="topbar-label">ODD LITTLE ART CLUB</span>
+            <span class="topbar-label">DRAW TOGETHER</span>
         </header>
 
         <main>
             <section class="hero">
-                <p class="eyebrow"><span class="eyebrow-dot"></span> SING · SCRIBBLE · SURPRISE</p>
-                <h1>うたに合わせて、<br><span>描いてみよう。</span></h1>
-                <p>AIが今日のお題と絵描き歌をつくります。<br>歌のヒントをたよりに描いて、最後にお手本と答え合わせ。</p>
+                <p class="eyebrow"><span class="eyebrow-dot"></span> SING · SCRIBBLE · SHARE</p>
+                <h1>みんなで歌って、<br><span>描いてみよう。</span></h1>
+                <p>同じ絵描き歌に挑戦して、できあがった作品を見せ合おう。<br>お題は答え合わせまでひみつです。</p>
                 <div class="hero-doodle" aria-hidden="true"><span>♪</span><span>✳</span><span>◯</span></div>
             </section>
 
             <section class="setup-card" id="setupCard" aria-labelledby="setupTitle">
                 <div class="section-heading">
-                    <div><p class="section-index">01 / SET THE MOOD</p><h2 id="setupTitle">どんな絵描き歌にする？</h2></div>
+                    <div><p class="section-index">01 / MAKE A ROOM</p><h2 id="setupTitle">部屋をつくって遊ぼう</h2></div>
                     <span class="heading-spark" aria-hidden="true">✳</span>
                 </div>
-                <form id="setupForm" class="setup-form">
-                    <div class="setup-fields">
+                <form id="createForm" class="setup-form">
+                    <div class="setup-fields setup-fields-three">
+                        <label class="field"><span>あなたの名前</span><input name="name" maxlength="16" placeholder="なまえ" required></label>
+                        <label class="field"><span>ターン数</span>
+                            <select name="turns"><option value="1">1ターン</option><option value="3" selected>3ターン</option><option value="5">5ターン</option></select>
+                        </label>
                         <label class="field"><span>お題のジャンル</span>
-                            <select name="genre">
-                                <option value="おまかせ">おまかせ</option>
-                                <option value="動物">動物</option>
-                                <option value="食べもの">食べもの</option>
-                                <option value="乗りもの">乗りもの</option>
-                                <option value="海のいきもの">海のいきもの</option>
-                                <option value="自然や季節">自然や季節</option>
-                            </select>
+                            <select name="genre"><option value="おまかせ">おまかせ</option><option value="動物">動物</option><option value="食べもの">食べもの</option><option value="乗りもの">乗りもの</option><option value="海のいきもの">海のいきもの</option><option value="自然や季節">自然や季節</option></select>
                         </label>
                         <label class="field"><span>むずかしさ</span>
-                            <select name="difficulty">
-                                <option value="かんたん">かんたん</option>
-                                <option value="ふつう" selected>ふつう</option>
-                                <option value="むずかしめ">むずかしめ</option>
-                            </select>
+                            <select name="difficulty"><option value="かんたん">かんたん</option><option value="ふつう" selected>ふつう</option><option value="むずかしめ">むずかしめ</option></select>
                         </label>
                     </div>
                     <div class="setup-footer">
-                        <p><span aria-hidden="true">☁</span> お題は答え合わせまでひみつ！</p>
-                        <button class="primary-button" type="submit" id="generateButton"><span>絵描き歌をつくる</span><span aria-hidden="true">↗</span></button>
+                        <p><span aria-hidden="true">☁</span> 1〜4人で参加できます。作品はゲーム中だけ保持します。</p>
+                        <button class="primary-button" type="submit" id="createButton"><span>部屋をつくる</span><span aria-hidden="true">↗</span></button>
                     </div>
+                </form>
+                <div class="join-divider"><span>招待コードがあるとき</span></div>
+                <form id="joinForm" class="join-form">
+                    <label class="field"><span>あなたの名前</span><input name="name" maxlength="16" placeholder="なまえ" required></label>
+                    <label class="field"><span>部屋コード</span><input name="code" maxlength="6" placeholder="ABC123" required autocapitalize="characters"></label>
+                    <button class="secondary-button" type="submit" id="joinButton">部屋に参加</button>
                 </form>
             </section>
 
             <div class="notice" id="notice" role="status" aria-live="polite" hidden></div>
 
+            <section class="room-area" id="roomArea" hidden aria-labelledby="roomTitle">
+                <div class="section-heading"><div><p class="section-index">ROOM / LOBBY</p><h2 id="roomTitle">みんなが集まるのを待っています</h2></div></div>
+                <div class="room-code-box"><span>部屋コード</span><strong id="roomCode">------</strong><button id="copyCode" class="secondary-button" type="button">コピー</button></div>
+                <p class="room-invite" id="roomInvite">このコードを一緒に遊ぶ人へ伝えてください。</p>
+                <ul class="player-list" id="lobbyPlayers"></ul>
+                <p class="room-settings" id="roomSettings"></p>
+                <div class="room-actions"><p id="lobbyMessage">主催者がゲームを始めます。</p><button class="secondary-button" id="leaveRoom" type="button">退出する</button><button class="primary-button" id="startGame" type="button"><span>ゲームを始める</span><span aria-hidden="true">↗</span></button></div>
+            </section>
+
             <section class="play-area" id="playArea" hidden aria-labelledby="playTitle">
                 <div class="play-heading">
-                    <div><p class="section-index">02 / SING & DRAW</p><h2 id="playTitle">歌をきいて描こう</h2></div>
+                    <div><p class="section-index" id="playSectionIndex">02 / SING & DRAW</p><h2 id="playTitle">歌をきいて描こう</h2></div>
                     <span class="secret-label"><span aria-hidden="true">✦</span> お題はまだひみつ</span>
                 </div>
-
+                <p class="round-meta" id="roundMeta"></p>
                 <div class="play-grid">
                     <section class="song-card" aria-label="絵描き歌">
                         <div class="song-card-top"><span>♪ 絵描き歌</span><span id="songCounter">1 / 1</span></div>
                         <div class="song-progress" id="songProgress" aria-hidden="true"></div>
                         <p class="lyric" id="currentLyric">歌詞を準備しています…</p>
-                        <p class="song-encouragement" id="songEncouragement">歌のとおりに、自由に描いてみてね。</p>
-                        <div class="song-controls">
-                            <button class="quiet-button" id="previousLine" type="button" disabled>← 前の行</button>
-                            <button class="primary-button next-button" id="nextLine" type="button">次の行へ <span aria-hidden="true">→</span></button>
-                        </div>
-                        <button class="reveal-link" id="revealEarly" type="button">先にお題とお手本を見る</button>
+                        <div class="timer-track" aria-label="歌詞の残り時間"><span id="timerFill"></span></div>
+                        <p class="song-encouragement" id="songEncouragement">次の歌詞へ自動で進みます。</p>
+                        <p class="timer-label" id="timerLabel">残り 10 秒</p>
                     </section>
 
                     <section class="drawing-card" aria-label="お絵描きキャンバス">
@@ -89,41 +94,27 @@
                                 <button class="tool-button" id="eraserTool" type="button" aria-label="消しゴム" title="消しゴム">◩</button>
                             </div>
                             <label class="size-control" for="brushSize"><span>太さ</span><input id="brushSize" type="range" min="3" max="24" value="9"><span id="brushSizeValue">9</span></label>
-                            <div class="tool-group">
-                                <button class="tool-button" id="undoButton" type="button" aria-label="一つ戻す" title="一つ戻す">↶</button>
-                                <button class="tool-button clear-button" id="clearButton" type="button" aria-label="全部消す" title="全部消す">⌫</button>
-                            </div>
+                            <div class="tool-group"><button class="tool-button" id="undoButton" type="button" aria-label="一つ戻す" title="一つ戻す">↶</button><button class="tool-button clear-button" id="clearButton" type="button" aria-label="全部消す" title="全部消す">⌫</button></div>
                         </div>
-                        <div class="canvas-frame">
-                            <canvas id="drawingCanvas" width="800" height="600" aria-label="ここに絵を描きます"></canvas>
-                            <span class="canvas-corner corner-tl" aria-hidden="true"></span><span class="canvas-corner corner-br" aria-hidden="true"></span>
-                        </div>
-                        <div class="canvas-footer"><span>指やマウスで自由に描けます</span><button id="downloadButton" class="download-button" type="button">絵を保存 ↓</button></div>
+                        <div class="canvas-frame"><canvas id="drawingCanvas" width="800" height="600" aria-label="ここに絵を描きます"></canvas><span class="canvas-corner corner-tl" aria-hidden="true"></span><span class="canvas-corner corner-br" aria-hidden="true"></span></div>
+                        <div class="canvas-footer"><span id="drawingHint">みんなの歌詞進行に合わせて描いてね</span><button class="secondary-button compact-button" id="quitDrawing" type="button">退出する</button></div>
                     </section>
                 </div>
             </section>
 
             <section class="answer-area" id="answerArea" hidden aria-labelledby="answerTitle">
                 <div class="answer-heading">
-                    <div><p class="section-index">03 / REVEAL</p><h2 id="answerTitle">じゃーん！ 答え合わせ</h2><p class="answer-topic" id="answerTopic"></p></div>
+                    <div><p class="section-index" id="answerSectionIndex">03 / REVEAL</p><h2 id="answerTitle">じゃーん！ 答え合わせ</h2><p class="answer-topic" id="answerTopic"></p></div>
                     <span class="reveal-burst" aria-hidden="true">TA-DA!<br>✳</span>
                 </div>
-                <div class="comparison-grid">
-                    <article class="comparison-card user-card">
-                        <div class="comparison-label"><span>YOUR ART</span><strong>あなたの絵</strong></div>
-                        <div class="comparison-canvas"><canvas id="myResultCanvas" width="800" height="600" aria-label="あなたが描いた絵"></canvas></div>
-                    </article>
-                    <div class="versus" aria-hidden="true">↔</div>
-                    <article class="comparison-card answer-card">
-                        <div class="comparison-label"><span>AI'S ANSWER</span><strong>お手本</strong></div>
-                        <div class="comparison-canvas"><canvas id="targetCanvas" width="800" height="600" aria-label="AIが作ったお手本"></canvas></div>
-                    </article>
-                </div>
                 <p class="answer-note" id="answerNote"></p>
-                <div class="answer-actions">
-                    <p>どんな絵になっても大正解。描いてくれてありがとう！</p>
-                    <button class="primary-button" id="newRound" type="button">もう一回あそぶ <span aria-hidden="true">↗</span></button>
-                </div>
+                <div id="votePanel" class="vote-panel" hidden></div>
+                <div id="roundScorePanel" class="round-score-panel" hidden></div>
+                <div id="roundGallery" class="round-gallery"></div>
+                <div class="answer-actions"><p id="answerActionMessage"></p><button class="primary-button" id="advanceTurn" type="button"><span>次へ</span><span aria-hidden="true">↗</span></button></div>
+                <div class="answer-exit"><button class="secondary-button" id="quitAnswer" type="button">ゲームを退出する</button></div>
+                <div id="finalResults" class="final-results" hidden></div>
+                <div class="answer-actions final-actions" id="finalActions" hidden><p>遊んでくれてありがとう！</p><button class="secondary-button" id="leaveGame" type="button">新しいゲーム</button></div>
             </section>
 
             <footer class="page-footer"><span>DRAW A LITTLE, SING A LITTLE</span><span aria-hidden="true">♪</span><span>じょうずより、たのしく。</span></footer>
